@@ -25,6 +25,21 @@ branches have no tests), so the coverage view has uncovered lines to show.
 > Public preview. It needs **Code Quality** enabled on the repository (Settings → Security → Code quality)
 > and is available on GitHub Team and GitHub Enterprise Cloud.
 
+## See it live
+
+- **Repository coverage view:** [Security and quality → Code quality → Standard findings](https://github.com/doc4d/swift-code-coverage-demo/security/quality).
+  On the *Code coverage* card, click **View insights** to see total line coverage, history and the coverage target.
+- **Pull request comment:** [PR #1](https://github.com/doc4d/swift-code-coverage-demo/pull/1) adds missing tests.
+  `github-code-quality[bot]` posts the comparison with `main`:
+
+  | main | demo/more-tests | +/- |
+  |---|---|---|
+  | 83% | 97% | **+14%** |
+
+  with a per-file breakdown (`BankAccount.swift` 74% → 100%, `StringUtils.swift` 63% → 100%).
+- **Per-file report from the last `main` build:** [coverage-summary.md](https://github.com/doc4d/swift-code-coverage-demo/blob/badges/coverage-summary.md)
+  (also in each run's job summary).
+
 ## How the pipeline works
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml):
