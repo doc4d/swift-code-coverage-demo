@@ -31,3 +31,28 @@ import Testing
     }
     // Frozen accounts, transfer rollback and applyInterest are intentionally untested.
 }
+
+@Suite struct BankAccountExtraTests {
+    @Test func interest() {
+        let account = BankAccount(owner: "Ada", initialBalance: 100)
+        account.applyInterest(rate: 0.05)
+        #expect(account.balance == 105)
+        #expect(account.history == [.interest(5)])
+    }
+
+    @Test func frozenAccountRefusesOperations() {
+        let account = BankAccount(owner: "Ada", initialBalance: 100)
+        account.isFrozen = true
+        #expect(throws: BankError.accountFrozen) { try account.deposit(1) }
+        #expect(throws: BankError.accountFrozen) { try account.withdraw(1) }
+    }
+
+    @Test func transferRollsBackWhenDestinationIsFrozen() {
+        let a = BankAccount(owner: "Ada", initialBalance: 100)
+        let b = BankAccount(owner: "Bob")
+        b.isFrozen = true
+        #expect(throws: BankError.accountFrozen) { try a.transfer(10, to: b) }
+        #expect(a.balance == 100)
+        #expect(a.history.isEmpty)
+    }
+}
