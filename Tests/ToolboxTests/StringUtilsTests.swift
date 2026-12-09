@@ -21,3 +21,10 @@ import Testing
     }
     // snakeCased(_:) is intentionally not tested.
 }
+
+@Suite struct SnakeCaseTests {
+    @Test(arguments: [("helloWorldFoo", "hello_world_foo"), ("HTTPCode", "h_t_t_p_code"), ("plain", "plain")])
+    func snakeCased(input: String, expected: String) {
+        #expect(StringUtils.snakeCased(input) == expected)
+    }
+}
