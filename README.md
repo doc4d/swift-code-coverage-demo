@@ -1,7 +1,7 @@
 # Swift code coverage on GitHub — demo
 
-[![CI](https://github.com/e-marchand/swift-code-coverage-demo/actions/workflows/ci.yml/badge.svg)](https://github.com/e-marchand/swift-code-coverage-demo/actions/workflows/ci.yml)
-[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/e-marchand/swift-code-coverage-demo/badges/coverage.json)](https://github.com/e-marchand/swift-code-coverage-demo/blob/badges/coverage-summary.md)
+[![CI](https://github.com/doc4d/swift-code-coverage-demo/actions/workflows/ci.yml/badge.svg)](https://github.com/doc4d/swift-code-coverage-demo/actions/workflows/ci.yml)
+[![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/doc4d/swift-code-coverage-demo/badges/coverage.json)](https://github.com/doc4d/swift-code-coverage-demo/blob/badges/coverage-summary.md)
 
 This repository shows the **repository code coverage view** that GitHub added to Code Quality
 ([changelog, 2026-12-04](https://github.blog/changelog/2026-12-04-repository-code-coverage-view-is-now-in-public-preview/))
@@ -61,7 +61,7 @@ flowchart LR
    It runs on pushes to `main`, which set the baseline, and on pull requests, which are compared with it.
    Pull requests from forks are skipped, because their token cannot upload.
 5. On `main`, the **badge** job pushes `coverage.json` and `coverage-summary.md` to the orphan
-   [`badges`](https://github.com/e-marchand/swift-code-coverage-demo/tree/badges) branch. The badge above reads that file.
+   [`badges`](https://github.com/doc4d/swift-code-coverage-demo/tree/badges) branch. The badge above reads that file.
    GitHub's feature has no badge of its own yet.
 
 ## Run it locally
