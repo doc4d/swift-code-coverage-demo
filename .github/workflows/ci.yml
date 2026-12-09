@@ -1,0 +1,105 @@
+name: CI
+
+# push on main  -> establishes the coverage baseline of the default branch
+# pull_request   -> GitHub compares the PR coverage against that baseline
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# `code-quality: write` is the only elevated permission needed to upload coverage.
+permissions:
+  contents: read
+  code-quality: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build & test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Swift version
+        run: swift --version
+      - name: Build (debug)
+        run: swift build -v
+      - name: Build (release)
+        run: swift build -c release
+      - name: Test
+        run: swift test
+
+  coverage:
+    name: Code coverage
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      # Check out the PR head commit (not the merge commit) so line numbers map onto the diff.
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Run tests with code coverage
+        run: swift test --enable-code-coverage
+
+      # GitHub only accepts Cobertura XML: convert the llvm-cov JSON written by SwiftPM.
+      - name: Convert llvm-cov JSON to Cobertura XML
+        run: |
+          mkdir -p coverage
+          python3 scripts/llvm-cov-to-cobertura.py "$(swift test --show-codecov-path)" \
+            --source-dir Sources \
+            -o coverage/coverage.xml \
+            --summary coverage/summary.md \
+            --badge coverage/badge.json
+          cat coverage/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      # The new GitHub feature: feeds the repository "Code coverage" view
+      # and the github-code-quality[bot] comment on pull requests.
+      - name: Upload coverage to GitHub
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-code-coverage@v1
+        with:
+          file: coverage/coverage.xml
+          language: Swift
+          label: code-coverage/swift-test
+
+      - name: Keep the reports as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+
+  badge:
+    name: Publish coverage badge
+    needs: coverage
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage
+      # Store the badge JSON + markdown report on an orphan `badges` branch,
+      # read by shields.io from the README.
+      - name: Push to the badges branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q badges && cd badges
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan badges
+          cp ../coverage/badge.json coverage.json
+          cp ../coverage/summary.md coverage-summary.md
+          git add . && git commit -qm "Coverage for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges
