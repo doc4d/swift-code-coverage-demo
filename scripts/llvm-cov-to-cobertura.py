@@ -65,7 +65,8 @@ def main():
 
     root = os.getcwd()
     src_prefix = os.path.join(root, args.source_dir) + os.sep
-    data = json.load(open(args.json))
+    with open(args.json) as f:
+        data = json.load(f)
 
     files = []
     for entry in data["data"][0]["files"]:
